@@ -1,77 +1,18 @@
 import fs from 'fs/promises'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import {
+  parseFilename,
+  searchMovie,
+  generatePlexFilename,
+  VIDEO_EXTENSIONS,
+  type ProcessResult,
+} from './lib.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
-// Common video file extensions
-const VIDEO_EXTENSIONS = ['.mkv', '.mp4', '.avi', '.mov', '.m4v', '.wmv', '.flv', '.webm']
-
-// Extract movie title and year from filename
-function parseFilename(filename) {
-  // Remove extension
-  const nameWithoutExt = path.parse(filename).name
-
-  // Try to find year pattern (1900-2099)
-  const yearMatch = nameWithoutExt.match(/[(\[]?(19\d{2}|20\d{2})[)\]]?/)
-  const year = yearMatch ? yearMatch[1] : null
-
-  // Extract title (everything before year, or entire name if no year)
-  let title = year ? nameWithoutExt.substring(0, nameWithoutExt.indexOf(yearMatch[0])).trim() : nameWithoutExt
-
-  // Clean up title: remove common tags, extra spaces, dots, underscores
-  title = title
-    .replace(/[._]/g, ' ')
-    .replace(
-      /\b(1080p|720p|480p|2160p|4K|BluRay|BRRip|WEBRip|WEB-DL|HDRip|DVDRip|HDTV|x264|x265|HEVC|AAC|AC3|DTS)\b/gi,
-      '',
-    )
-    .replace(/\[.*?\]/g, '')
-    .replace(/\(.*?\)/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-
-  return { title, year }
-}
-
-// Search for movie on OMDb API
-async function searchMovie(title, year) {
-  const apiKey = process.env.OMDB_API_KEY
-
-  if (!apiKey) {
-    throw new Error('OMDB_API_KEY environment variable not set. Get a free key at https://www.omdbapi.com/apikey.aspx')
-  }
-
-  const searchTitle = encodeURIComponent(title)
-  const yearParam = year ? `&y=${year}` : ''
-  const url = `https://www.omdbapi.com/?apikey=${apiKey}&t=${searchTitle}${yearParam}`
-
-  try {
-    const response = await fetch(url)
-    const data = await response.json()
-
-    if (data.Response === 'True' && data.Type === 'movie') {
-      return {
-        title: data.Title,
-        year: data.Year,
-        imdbId: data.imdbID,
-      }
-    }
-  } catch (error) {
-    console.error(`Error searching for "${title}":`, error.message)
-  }
-
-  return null
-}
-
-// Generate Plex-compatible filename
-function generatePlexFilename(movieInfo, extension) {
-  // Plex format: Movie Name (Year) {imdb-ttxxxxxx}.ext
-  return `${movieInfo.title} (${movieInfo.year}) {imdb-${movieInfo.imdbId}}${extension}`
-}
-
 // Main processing function
-async function processMovies(folderPath, dryRun = true) {
+async function processMovies(folderPath: string, dryRun = true): Promise<void> {
   try {
     const files = await fs.readdir(folderPath)
     const videoFiles = files.filter(file => VIDEO_EXTENSIONS.includes(path.extname(file).toLowerCase()))
@@ -82,7 +23,7 @@ async function processMovies(folderPath, dryRun = true) {
       console.log('🔍 DRY RUN MODE - No files will be renamed\n')
     }
 
-    const results = []
+    const results: ProcessResult[] = []
 
     for (const file of videoFiles) {
       console.log(`Processing: ${file}`)
@@ -113,7 +54,8 @@ async function processMovies(folderPath, dryRun = true) {
             await fs.rename(oldPath, newPath)
             console.log(`  ✅ Renamed successfully\n`)
           } catch (error) {
-            console.error(`  ❌ Error renaming: ${error.message}\n`)
+            const errorMessage = error instanceof Error ? error.message : 'Unknown error'
+            console.error(`  ❌ Error renaming: ${errorMessage}\n`)
             results[results.length - 1].success = false
           }
         }
@@ -143,7 +85,8 @@ async function processMovies(folderPath, dryRun = true) {
       console.log('\nTo actually rename the files, run with --rename flag')
     }
   } catch (error) {
-    console.error('Error:', error.message)
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error'
+    console.error('Error:', errorMessage)
   }
 }
 

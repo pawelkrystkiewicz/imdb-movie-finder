@@ -1,0 +1,35 @@
+# Mock Movie Filenames for Testing
+
+# Standard format with year
+The.Matrix.1999.1080p.BluRay.x264.mkv
+avengers_endgame.2019.WEBRip.mp4
+Inception.2010.720p.BluRay.mp4
+The.Dark.Knight.2008.BluRay.mp4
+Interstellar.2014.1080p.mkv
+
+# With brackets around year
+Fight.Club.[1999].1080p.mkv
+Parasite.[2019].WEBRip.mp4
+
+# With parentheses around year
+Pulp.Fiction.(1994).BluRay.mkv
+
+# With lots of quality tags
+The.Shawshank.Redemption.1994.1080p.BluRay.x264.AAC.DTS.mkv
+Forrest.Gump.1994.2160p.4K.BluRay.x265.HEVC.mp4
+
+# No year detected
+Some.Random.Movie.mkv
+Movie.Without.Year.mp4
+
+# Difficult cases
+The.Lord.of.the.Rings.The.Fellowship.of.the.Ring.2001.Extended.Edition.mkv
+Spider-Man.Into.the.Spider-Verse.2018.1080p.mp4
+
+# Different file extensions
+Example.Movie.2020.avi
+Another.Movie.2021.mov
+Test.Movie.2022.m4v
+Sample.Movie.2023.wmv
+Demo.Movie.2024.flv
+Trial.Movie.2025.webm
